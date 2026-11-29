@@ -1,33 +1,55 @@
-Sort  (cost=4.99..5.00 rows=2 width=72) (actual time=0.143..0.145 rows=2.00 loops=1)
-  Sort Key: ((count(cs.session_id) * 2)) DESC, tp.name
+Sort  (cost=2652.60..2652.60 rows=2 width=92) (actual time=16.235..16.239 rows=2.00 loops=1)
+  Sort Key: (sum(pur.total_amount)) DESC, tp.name
   Sort Method: quicksort  Memory: 25kB
-  Buffers: shared hit=3
-  ->  GroupAggregate  (cost=4.58..4.98 rows=2 width=72) (actual time=0.129..0.133 rows=2.00 loops=1)
+  Buffers: shared hit=2705
+  ->  GroupAggregate  (cost=2642.21..2652.59 rows=2 width=92) (actual time=16.199..16.230 rows=2.00 loops=1)
         Group Key: tp.training_program_id
-        Buffers: shared hit=3
-        ->  Sort  (cost=4.58..4.66 rows=30 width=52) (actual time=0.100..0.102 rows=30.00 loops=1)
-              Sort Key: tp.training_program_id, cert.certificate_id
-              Sort Method: quicksort  Memory: 27kB
-              Buffers: shared hit=3
-              ->  Hash Join  (cost=2.14..3.85 rows=30 width=52) (actual time=0.076..0.088 rows=30.00 loops=1)
-                    Hash Cond: (cert.training_program_id = tp.training_program_id)
-                    Buffers: shared hit=3
-                    ->  Hash Right Join  (cost=1.09..2.56 rows=30 width=16) (actual time=0.027..0.036 rows=30.00 loops=1)
-                          Hash Cond: (cs.certificate_id = cert.certificate_id)
-                          Buffers: shared hit=2
-                          ->  Seq Scan on certificate_session cs  (cost=0.00..1.30 rows=30 width=8) (actual time=0.008..0.009 rows=30.00 loops=1)
-                                Buffers: shared hit=1
-                          ->  Hash  (cost=1.04..1.04 rows=4 width=12) (actual time=0.013..0.014 rows=4.00 loops=1)
-                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
-                                Buffers: shared hit=1
-                                ->  Seq Scan on certificate cert  (cost=0.00..1.04 rows=4 width=12) (actual time=0.008..0.009 rows=4.00 loops=1)
-                                      Buffers: shared hit=1
-                    ->  Hash  (cost=1.02..1.02 rows=2 width=40) (actual time=0.039..0.039 rows=2.00 loops=1)
+        Buffers: shared hit=2705
+        ->  Sort  (cost=2642.21..2643.94 rows=690 width=53) (actual time=16.136..16.157 rows=689.00 loops=1)
+              Sort Key: tp.training_program_id, pur.participant_id
+              Sort Method: quicksort  Memory: 75kB
+              Buffers: shared hit=2705
+              ->  Hash Join  (cost=1978.16..2609.68 rows=690 width=53) (actual time=14.896..15.849 rows=689.00 loops=1)
+                    Hash Cond: (e.cycle_id = cy.cycle_id)
+                    Buffers: shared hit=2705
+                    ->  Nested Loop  (cost=1975.81..2601.29 rows=690 width=17) (actual time=14.849..15.724 rows=689.00 loops=1)
+                          Buffers: shared hit=2703
+                          ->  Hash Right Anti Join  (cost=1975.52..2366.41 rows=690 width=17) (actual time=14.823..14.880 rows=689.00 loops=1)
+                                Hash Cond: (ssp.purchase_id = pur.purchase_id)
+                                Buffers: shared hit=636
+                                ->  Seq Scan on single_session_purchase ssp  (cost=0.00..309.00 rows=20000 width=4) (actual time=0.038..0.611 rows=20000.00 loops=1)
+                                      Buffers: shared hit=109
+                                ->  Hash  (cost=1958.28..1958.28 rows=1379 width=17) (actual time=13.245..13.247 rows=1379.00 loops=1)
+                                      Buckets: 2048  Batches: 1  Memory Usage: 87kB
+                                      Buffers: shared hit=527
+                                      ->  Hash Anti Join  (cost=1141.02..1958.28 rows=1379 width=17) (actual time=7.907..13.051 rows=1379.00 loops=1)
+                                            Hash Cond: (pur.purchase_id = pay.purchase_id)
+                                            Buffers: shared hit=527
+                                            ->  Seq Scan on purchase pur  (cost=0.00..655.02 rows=40002 width=17) (actual time=0.009..1.229 rows=40002.00 loops=1)
+                                                  Buffers: shared hit=255
+                                            ->  Hash  (cost=658.23..658.23 rows=38623 width=4) (actual time=7.765..7.766 rows=38623.00 loops=1)
+                                                  Buckets: 65536  Batches: 1  Memory Usage: 1870kB
+                                                  Buffers: shared hit=272
+                                                  ->  Seq Scan on payment pay  (cost=0.00..658.23 rows=38623 width=4) (actual time=0.009..2.771 rows=38623.00 loops=1)
+                                                        Buffers: shared hit=272
+                          ->  Index Scan using uq_enrollment_purchase on enrollment e  (cost=0.29..0.34 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=689)
+                                Index Cond: (purchase_id = pur.purchase_id)
+                                Index Searches: 689
+                                Buffers: shared hit=2067
+                    ->  Hash  (cost=2.23..2.23 rows=10 width=44) (actual time=0.042..0.044 rows=10.00 loops=1)
                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
-                          Buffers: shared hit=1
-                          ->  Seq Scan on training_program tp  (cost=0.00..1.02 rows=2 width=40) (actual time=0.032..0.033 rows=2.00 loops=1)
-                                Buffers: shared hit=1
+                          Buffers: shared hit=2
+                          ->  Hash Join  (cost=1.04..2.23 rows=10 width=44) (actual time=0.037..0.041 rows=10.00 loops=1)
+                                Hash Cond: (cy.training_program_id = tp.training_program_id)
+                                Buffers: shared hit=2
+                                ->  Seq Scan on cycle cy  (cost=0.00..1.10 rows=10 width=8) (actual time=0.015..0.016 rows=10.00 loops=1)
+                                      Buffers: shared hit=1
+                                ->  Hash  (cost=1.02..1.02 rows=2 width=40) (actual time=0.014..0.014 rows=2.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on training_program tp  (cost=0.00..1.02 rows=2 width=40) (actual time=0.006..0.007 rows=2.00 loops=1)
+                                            Buffers: shared hit=1
 Planning:
-  Buffers: shared hit=4
-Planning Time: 0.497 ms
-Execution Time: 0.223 ms
+  Buffers: shared hit=41
+Planning Time: 0.612 ms
+Execution Time: 16.510 ms
