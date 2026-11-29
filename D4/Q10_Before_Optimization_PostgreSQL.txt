@@ -1,0 +1,64 @@
+Limit  (cost=3038.29..3038.32 rows=10 width=65) (actual time=491.078..491.088 rows=10.00 loops=1)
+  Buffers: shared hit=311964
+  ->  Sort  (cost=3038.29..3039.90 rows=644 width=65) (actual time=491.077..491.086 rows=10.00 loops=1)
+        Sort Key: (count(DISTINCT tp.training_program_id)) DESC, pe.name
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=311964
+        ->  GroupAggregate  (cost=2966.45..3024.38 rows=644 width=65) (actual time=373.259..479.051 rows=8062.00 loops=1)
+              Group Key: pur.participant_id, pe.name
+              Filter: (count(DISTINCT tp.training_program_id) > 1)
+              Rows Removed by Filter: 11938
+              Buffers: shared hit=311964
+              ->  Sort  (cost=2966.45..2971.27 rows=1931 width=57) (actual time=373.128..376.832 rows=38623.00 loops=1)
+                    Sort Key: pur.participant_id, pe.name, tp.training_program_id
+                    Sort Method: quicksort  Memory: 4000kB
+                    Buffers: shared hit=311964
+                    ->  Nested Loop  (cost=6.49..2861.06 rows=1931 width=57) (actual time=0.132..346.570 rows=38623.00 loops=1)
+                          Buffers: shared hit=311964
+                          ->  Hash Join  (cost=6.20..2158.18 rows=1931 width=44) (actual time=0.124..246.312 rows=38623.00 loops=1)
+                                Hash Cond: (cy.training_program_id = tp.training_program_id)
+                                Buffers: shared hit=196095
+                                ->  Nested Loop  (cost=5.16..2141.32 rows=1931 width=8) (actual time=0.083..227.532 rows=38623.00 loops=1)
+                                      Buffers: shared hit=196094
+                                      ->  Nested Loop  (cost=4.87..1474.15 rows=1931 width=12) (actual time=0.072..129.310 rows=38623.00 loops=1)
+                                            Buffers: shared hit=80225
+                                            ->  Hash Join  (cost=4.58..837.55 rows=2000 width=8) (actual time=0.058..42.630 rows=40002.00 loops=1)
+                                                  Hash Cond: (COALESCE(e.cycle_id, es.cycle_id) = cy.cycle_id)
+                                                  Buffers: shared hit=220
+                                                  ->  Hash Left Join  (cost=3.35..729.09 rows=40002 width=12) (actual time=0.037..25.785 rows=40002.00 loops=1)
+                                                        Hash Cond: (e.session_id = es.session_id)
+                                                        Buffers: shared hit=219
+                                                        ->  Seq Scan on enrollment e  (cost=0.00..617.02 rows=40002 width=12) (actual time=0.010..6.766 rows=40002.00 loops=1)
+                                                              Buffers: shared hit=217
+                                                        ->  Hash  (cost=2.60..2.60 rows=60 width=8) (actual time=0.022..0.023 rows=60.00 loops=1)
+                                                              Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                                              Buffers: shared hit=2
+                                                              ->  Seq Scan on session es  (cost=0.00..2.60 rows=60 width=8) (actual time=0.009..0.016 rows=60.00 loops=1)
+                                                                    Buffers: shared hit=2
+                                                  ->  Hash  (cost=1.10..1.10 rows=10 width=8) (actual time=0.013..0.014 rows=10.00 loops=1)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                        Buffers: shared hit=1
+                                                        ->  Seq Scan on cycle cy  (cost=0.00..1.10 rows=10 width=8) (actual time=0.009..0.010 rows=10.00 loops=1)
+                                                              Buffers: shared hit=1
+                                            ->  Index Only Scan using payment_purchase_id_key on payment pay  (cost=0.29..0.32 rows=1 width=4) (actual time=0.002..0.002 rows=0.97 loops=40002)
+                                                  Index Cond: (purchase_id = e.purchase_id)
+                                                  Heap Fetches: 0
+                                                  Index Searches: 40002
+                                                  Buffers: shared hit=80005
+                                      ->  Index Scan using purchase_pkey on purchase pur  (cost=0.29..0.35 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=38623)
+                                            Index Cond: (purchase_id = pay.purchase_id)
+                                            Index Searches: 38623
+                                            Buffers: shared hit=115869
+                                ->  Hash  (cost=1.02..1.02 rows=2 width=40) (actual time=0.035..0.036 rows=2.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on training_program tp  (cost=0.00..1.02 rows=2 width=40) (actual time=0.030..0.031 rows=2.00 loops=1)
+                                            Buffers: shared hit=1
+                          ->  Index Scan using person_pkey on person pe  (cost=0.29..0.36 rows=1 width=17) (actual time=0.002..0.002 rows=1.00 loops=38623)
+                                Index Cond: (person_id = pur.participant_id)
+                                Index Searches: 38623
+                                Buffers: shared hit=115869
+Planning:
+  Buffers: shared hit=51
+Planning Time: 2.390 ms
+Execution Time: 492.020 ms

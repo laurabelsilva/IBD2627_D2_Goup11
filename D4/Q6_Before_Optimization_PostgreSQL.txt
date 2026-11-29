@@ -1,0 +1,59 @@
+Limit  (cost=6063.80..6063.82 rows=10 width=91) (actual time=47.853..47.869 rows=10.00 loops=1)
+  Buffers: shared hit=1206
+  ->  Sort  (cost=6063.80..6080.57 rows=6708 width=91) (actual time=47.851..47.865 rows=10.00 loops=1)
+        Sort Key: pe.name, s.session_date
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=1206
+        ->  HashAggregate  (cost=5851.76..5918.84 rows=6708 width=91) (actual time=39.688..42.780 rows=7299.00 loops=1)
+              Group Key: pe.name, pur.participant_id, s.session_id, r.recording_url
+              Batches: 1  Memory Usage: 1305kB
+              Buffers: shared hit=1206
+              ->  Hash Join  (cost=4718.64..5767.91 rows=6708 width=91) (actual time=27.469..36.683 rows=7402.00 loops=1)
+                    Hash Cond: (pe.person_id = pur.participant_id)
+                    Buffers: shared hit=1206
+                    ->  Seq Scan on person pe  (cost=0.00..839.50 rows=38050 width=17) (actual time=0.016..2.982 rows=38050.00 loops=1)
+                          Buffers: shared hit=459
+                    ->  Hash  (cost=4634.79..4634.79 rows=6708 width=78) (actual time=27.429..27.440 rows=7402.00 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 874kB
+                          Buffers: shared hit=747
+                          ->  Hash Join  (cost=3762.68..4634.79 rows=6708 width=78) (actual time=22.025..26.382 rows=7402.00 loops=1)
+                                Hash Cond: (pur.purchase_id = pay.purchase_id)
+                                Buffers: shared hit=747
+                                ->  Seq Scan on purchase pur  (cost=0.00..655.02 rows=40002 width=8) (actual time=0.006..1.263 rows=40002.00 loops=1)
+                                      Buffers: shared hit=255
+                                ->  Hash  (cost=3678.83..3678.83 rows=6708 width=82) (actual time=21.997..22.006 rows=7402.00 loops=1)
+                                      Buckets: 8192  Batches: 1  Memory Usage: 903kB
+                                      Buffers: shared hit=492
+                                      ->  Hash Join  (cost=2808.69..3678.83 rows=6708 width=82) (actual time=17.027..21.115 rows=7402.00 loops=1)
+                                            Hash Cond: (pay.purchase_id = e.purchase_id)
+                                            Buffers: shared hit=492
+                                            ->  Seq Scan on payment pay  (cost=0.00..658.23 rows=38623 width=4) (actual time=0.009..1.132 rows=38623.00 loops=1)
+                                                  Buffers: shared hit=272
+                                            ->  Hash  (cost=2721.84..2721.84 rows=6948 width=78) (actual time=16.994..17.000 rows=7669.00 loops=1)
+                                                  Buckets: 8192  Batches: 1  Memory Usage: 903kB
+                                                  Buffers: shared hit=220
+                                                  ->  Nested Loop  (cost=1.94..2721.84 rows=6948 width=78) (actual time=0.037..15.727 rows=7669.00 loops=1)
+                                                        Join Filter: ((s.session_id = e.session_id) OR (s.cycle_id = e.cycle_id))
+                                                        Rows Removed by Join Filter: 112337
+                                                        Buffers: shared hit=220
+                                                        ->  Seq Scan on enrollment e  (cost=0.00..617.02 rows=40002 width=12) (actual time=0.005..1.345 rows=40002.00 loops=1)
+                                                              Buffers: shared hit=217
+                                                        ->  Materialize  (cost=1.94..4.72 rows=3 width=78) (actual time=0.000..0.000 rows=3.00 loops=40002)
+                                                              Storage: Memory  Maximum Storage: 17kB
+                                                              Buffers: shared hit=3
+                                                              ->  Hash Join  (cost=1.94..4.71 rows=3 width=78) (actual time=0.027..0.035 rows=3.00 loops=1)
+                                                                    Hash Cond: (s.session_id = r.session_id)
+                                                                    Buffers: shared hit=3
+                                                                    ->  Seq Scan on session s  (cost=0.00..2.60 rows=60 width=36) (actual time=0.008..0.010 rows=60.00 loops=1)
+                                                                          Buffers: shared hit=2
+                                                                    ->  Hash  (cost=1.90..1.90 rows=3 width=46) (actual time=0.012..0.014 rows=3.00 loops=1)
+                                                                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                                          Buffers: shared hit=1
+                                                                          ->  Seq Scan on recording r  (cost=0.00..1.90 rows=3 width=46) (actual time=0.007..0.009 rows=3.00 loops=1)
+                                                                                Filter: (('2024-02-01'::date >= available_from) AND ('2024-02-01'::date <= available_until))
+                                                                                Rows Removed by Filter: 57
+                                                                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=47
+Planning Time: 1.324 ms
+Execution Time: 49.154 ms

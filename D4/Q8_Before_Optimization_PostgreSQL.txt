@@ -1,0 +1,33 @@
+Sort  (cost=4.99..5.00 rows=2 width=72) (actual time=0.143..0.145 rows=2.00 loops=1)
+  Sort Key: ((count(cs.session_id) * 2)) DESC, tp.name
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3
+  ->  GroupAggregate  (cost=4.58..4.98 rows=2 width=72) (actual time=0.129..0.133 rows=2.00 loops=1)
+        Group Key: tp.training_program_id
+        Buffers: shared hit=3
+        ->  Sort  (cost=4.58..4.66 rows=30 width=52) (actual time=0.100..0.102 rows=30.00 loops=1)
+              Sort Key: tp.training_program_id, cert.certificate_id
+              Sort Method: quicksort  Memory: 27kB
+              Buffers: shared hit=3
+              ->  Hash Join  (cost=2.14..3.85 rows=30 width=52) (actual time=0.076..0.088 rows=30.00 loops=1)
+                    Hash Cond: (cert.training_program_id = tp.training_program_id)
+                    Buffers: shared hit=3
+                    ->  Hash Right Join  (cost=1.09..2.56 rows=30 width=16) (actual time=0.027..0.036 rows=30.00 loops=1)
+                          Hash Cond: (cs.certificate_id = cert.certificate_id)
+                          Buffers: shared hit=2
+                          ->  Seq Scan on certificate_session cs  (cost=0.00..1.30 rows=30 width=8) (actual time=0.008..0.009 rows=30.00 loops=1)
+                                Buffers: shared hit=1
+                          ->  Hash  (cost=1.04..1.04 rows=4 width=12) (actual time=0.013..0.014 rows=4.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on certificate cert  (cost=0.00..1.04 rows=4 width=12) (actual time=0.008..0.009 rows=4.00 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Hash  (cost=1.02..1.02 rows=2 width=40) (actual time=0.039..0.039 rows=2.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on training_program tp  (cost=0.00..1.02 rows=2 width=40) (actual time=0.032..0.033 rows=2.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.497 ms
+Execution Time: 0.223 ms

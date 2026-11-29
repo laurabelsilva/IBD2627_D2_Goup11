@@ -1,0 +1,37 @@
+Limit  (cost=2947.82..2947.85 rows=10 width=81) (actual time=16.425..16.429 rows=10.00 loops=1)
+  Buffers: shared hit=820
+  ->  Sort  (cost=2947.82..2955.32 rows=3000 width=81) (actual time=16.424..16.427 rows=10.00 loops=1)
+        Sort Key: (count(*) FILTER (WHERE ((c.type)::text = 'Follow-up'::text))) DESC, (max(c.consultation_date)) DESC, p.name
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=820
+        ->  GroupAggregate  (cost=2500.49..2882.99 rows=3000 width=81) (actual time=12.780..15.918 rows=3000.00 loops=1)
+              Group Key: c.patient_id, p.name
+              Filter: (count(*) > 1)
+              Rows Removed by Filter: 3000
+              Buffers: shared hit=820
+              ->  Sort  (cost=2500.49..2522.99 rows=9000 width=37) (actual time=12.764..12.999 rows=9000.00 loops=1)
+                    Sort Key: c.patient_id, p.name, pr.decision
+                    Sort Method: quicksort  Memory: 927kB
+                    Buffers: shared hit=820
+                    ->  Hash Left Join  (cost=766.00..1909.39 rows=9000 width=37) (actual time=5.287..10.993 rows=9000.00 loops=1)
+                          Hash Cond: (c.consultation_id = pr.consultation_id)
+                          Buffers: shared hit=820
+                          ->  Hash Join  (cost=322.50..1442.25 rows=9000 width=33) (actual time=4.170..8.187 rows=9000.00 loops=1)
+                                Hash Cond: (p.person_id = c.patient_id)
+                                Buffers: shared hit=579
+                                ->  Seq Scan on person p  (cost=0.00..839.50 rows=38050 width=17) (actual time=0.013..1.507 rows=38050.00 loops=1)
+                                      Buffers: shared hit=459
+                                ->  Hash  (cost=210.00..210.00 rows=9000 width=20) (actual time=1.791..1.791 rows=9000.00 loops=1)
+                                      Buckets: 16384  Batches: 1  Memory Usage: 597kB
+                                      Buffers: shared hit=120
+                                      ->  Seq Scan on consultation c  (cost=0.00..210.00 rows=9000 width=20) (actual time=0.007..0.773 rows=9000.00 loops=1)
+                                            Buffers: shared hit=120
+                          ->  Hash  (cost=331.00..331.00 rows=9000 width=12) (actual time=1.066..1.067 rows=9000.00 loops=1)
+                                Buckets: 16384  Batches: 1  Memory Usage: 546kB
+                                Buffers: shared hit=241
+                                ->  Seq Scan on prescription pr  (cost=0.00..331.00 rows=9000 width=12) (actual time=0.052..0.526 rows=9000.00 loops=1)
+                                      Buffers: shared hit=241
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.338 ms
+Execution Time: 16.684 ms

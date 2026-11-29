@@ -1,0 +1,25 @@
+Limit  (cost=961.91..961.93 rows=10 width=25) (actual time=8.748..8.751 rows=10.00 loops=1)
+  Buffers: shared hit=230
+  ->  Sort  (cost=961.91..969.41 rows=3000 width=25) (actual time=8.746..8.748 rows=10.00 loops=1)
+        Sort Key: (count(*)) DESC, p.name
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=230
+        ->  HashAggregate  (cost=867.08..897.08 rows=3000 width=25) (actual time=8.669..8.685 rows=50.00 loops=1)
+              Group Key: ph.homeopath_id, p.name
+              Batches: 1  Memory Usage: 97kB
+              Buffers: shared hit=230
+              ->  Nested Loop  (cost=0.30..732.08 rows=18000 width=17) (actual time=0.053..5.843 rows=18000.00 loops=1)
+                    Buffers: shared hit=230
+                    ->  Seq Scan on patient_homeopath ph  (cost=0.00..260.00 rows=18000 width=4) (actual time=0.026..0.824 rows=18000.00 loops=1)
+                          Buffers: shared hit=80
+                    ->  Memoize  (cost=0.30..0.44 rows=1 width=17) (actual time=0.000..0.000 rows=1.00 loops=18000)
+                          Cache Key: ph.homeopath_id
+                          Cache Mode: logical
+                          Hits: 17950  Misses: 50  Evictions: 0  Overflows: 0  Memory Usage: 6kB
+                          Buffers: shared hit=150
+                          ->  Index Scan using person_pkey on person p  (cost=0.29..0.43 rows=1 width=17) (actual time=0.001..0.001 rows=1.00 loops=50)
+                                Index Cond: (person_id = ph.homeopath_id)
+                                Index Searches: 50
+                                Buffers: shared hit=150
+Planning Time: 0.198 ms
+Execution Time: 8.816 ms

@@ -1,0 +1,62 @@
+Sort  (cost=5039.02..5039.02 rows=2 width=87) (actual time=12.364..12.369 rows=2.00 loops=1)
+  Sort Key: c.consultation_date, c.type
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2822
+  InitPlan 5
+    ->  Aggregate  (cost=232.50..232.51 rows=1 width=4) (actual time=0.989..0.990 rows=1.00 loops=1)
+          Buffers: shared hit=120
+          ->  Seq Scan on consultation  (cost=0.00..210.00 rows=9000 width=4) (actual time=0.005..0.405 rows=9000.00 loops=1)
+                Buffers: shared hit=120
+  ->  Nested Loop Left Join  (cost=0.57..4806.50 rows=2 width=87) (actual time=6.441..12.360 rows=2.00 loops=1)
+        Join Filter: (m.medication_id = pr.medication_id)
+        Rows Removed by Join Filter: 2
+        Buffers: shared hit=2822
+        ->  Nested Loop Left Join  (cost=0.57..265.72 rows=2 width=49) (actual time=1.049..1.472 rows=2.00 loops=1)
+              Buffers: shared hit=252
+              ->  Nested Loop  (cost=0.29..249.12 rows=2 width=37) (actual time=1.035..1.451 rows=2.00 loops=1)
+                    Buffers: shared hit=246
+                    ->  Seq Scan on consultation c  (cost=0.00..232.50 rows=2 width=24) (actual time=1.010..1.408 rows=2.00 loops=1)
+                          Filter: (patient_id = (InitPlan 5).col1)
+                          Rows Removed by Filter: 8998
+                          Buffers: shared hit=240
+                    ->  Index Scan using person_pkey on person hp  (cost=0.29..8.31 rows=1 width=17) (actual time=0.018..0.018 rows=1.00 loops=2)
+                          Index Cond: (person_id = c.homeopath_id)
+                          Index Searches: 2
+                          Buffers: shared hit=6
+              ->  Index Scan using prescription_consultation_id_key on prescription pr  (cost=0.29..8.30 rows=1 width=16) (actual time=0.008..0.008 rows=1.00 loops=2)
+                    Index Cond: (consultation_id = c.consultation_id)
+                    Index Searches: 2
+                    Buffers: shared hit=6
+        ->  Materialize  (cost=0.00..1.15 rows=10 width=17) (actual time=0.011..0.012 rows=2.00 loops=2)
+              Storage: Memory  Maximum Storage: 17kB
+              Buffers: shared hit=1
+              ->  Seq Scan on medication m  (cost=0.00..1.10 rows=10 width=17) (actual time=0.017..0.017 rows=2.00 loops=1)
+                    Buffers: shared hit=1
+        SubPlan 1
+          ->  Index Only Scan using patient_homeopath_pkey on patient_homeopath ph  (cost=0.29..4.31 rows=1 width=0) (actual time=0.009..0.009 rows=1.00 loops=2)
+                Index Cond: ((patient_id = c.patient_id) AND (homeopath_id = c.homeopath_id))
+                Heap Fetches: 0
+                Index Searches: 2
+                Buffers: shared hit=5
+        SubPlan 3
+          ->  Aggregate  (cost=1132.65..1132.66 rows=1 width=8) (actual time=2.300..2.300 rows=1.00 loops=2)
+                Buffers: shared hit=1282
+                ->  Seq Scan on symptom s  (cost=0.00..1132.64 rows=4 width=0) (actual time=0.763..2.286 rows=3.50 loops=2)
+                      Filter: (consultation_id = c.consultation_id)
+                      Rows Removed by Filter: 39328
+                      Buffers: shared hit=1282
+        SubPlan 4
+          ->  Aggregate  (cost=1132.70..1132.71 rows=1 width=32) (actual time=3.108..3.108 rows=1.00 loops=2)
+                Buffers: shared hit=1282
+                ->  Sort  (cost=1132.68..1132.69 rows=4 width=12) (actual time=3.087..3.087 rows=3.50 loops=2)
+                      Sort Key: s_1.symptom_id
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=1282
+                      ->  Seq Scan on symptom s_1  (cost=0.00..1132.64 rows=4 width=12) (actual time=1.125..3.048 rows=3.50 loops=2)
+                            Filter: (consultation_id = c.consultation_id)
+                            Rows Removed by Filter: 39328
+                            Buffers: shared hit=1282
+Planning:
+  Buffers: shared hit=20
+Planning Time: 0.525 ms
+Execution Time: 12.460 ms

@@ -1,0 +1,35 @@
+Sort  (cost=1316.17..1316.19 rows=10 width=29) (actual time=12.696..12.701 rows=10.00 loops=1)
+  Sort Key: (count(*)) DESC, m.name
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=362
+  ->  GroupAggregate  (cost=1235.90..1316.00 rows=10 width=29) (actual time=11.698..12.677 rows=10.00 loops=1)
+        Group Key: m.name
+        Buffers: shared hit=362
+        ->  Sort  (cost=1235.90..1255.90 rows=8000 width=17) (actual time=11.569..11.841 rows=8000.00 loops=1)
+              Sort Key: m.name, c.patient_id
+              Sort Method: quicksort  Memory: 474kB
+              Buffers: shared hit=362
+              ->  Hash Join  (cost=454.73..717.27 rows=8000 width=17) (actual time=1.356..4.703 rows=8000.00 loops=1)
+                    Hash Cond: (pr.medication_id = m.medication_id)
+                    Buffers: shared hit=362
+                    ->  Hash Join  (cost=453.50..687.14 rows=8000 width=8) (actual time=1.324..3.559 rows=8000.00 loops=1)
+                          Hash Cond: (c.consultation_id = pr.consultation_id)
+                          Buffers: shared hit=361
+                          ->  Seq Scan on consultation c  (cost=0.00..210.00 rows=9000 width=8) (actual time=0.008..0.447 rows=9000.00 loops=1)
+                                Buffers: shared hit=120
+                          ->  Hash  (cost=353.50..353.50 rows=8000 width=8) (actual time=1.290..1.290 rows=8000.00 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 377kB
+                                Buffers: shared hit=241
+                                ->  Seq Scan on prescription pr  (cost=0.00..353.50 rows=8000 width=8) (actual time=0.120..0.797 rows=8000.00 loops=1)
+                                      Filter: ((decision)::text = 'MEDICATE'::text)
+                                      Rows Removed by Filter: 1000
+                                      Buffers: shared hit=241
+                    ->  Hash  (cost=1.10..1.10 rows=10 width=17) (actual time=0.025..0.026 rows=10.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on medication m  (cost=0.00..1.10 rows=10 width=17) (actual time=0.018..0.019 rows=10.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=16
+Planning Time: 0.304 ms
+Execution Time: 13.114 ms
