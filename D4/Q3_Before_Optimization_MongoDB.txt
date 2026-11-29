@@ -1,0 +1,275 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.patient_case_files",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "350EE643",
+          "planCacheShapeHash": "350EE643",
+          "planCacheKey": "A83358C3",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 184,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "assignedHomeopaths": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 18000,
+          "executionTimeMillis": 42,
+          "executionTimeMicros": 42814,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 18000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 18000,
+            "executionTimeMillisEstimate": 9,
+            "works": 18001,
+            "advanced": 18000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 12,
+            "restoreState": 11,
+            "isEOF": 1,
+            "transformBy": {
+              "assignedHomeopaths": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 18000,
+              "executionTimeMillisEstimate": 6,
+              "works": 18001,
+              "advanced": 18000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 12,
+              "restoreState": 11,
+              "isEOF": 1,
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward",
+              "docsExamined": 18000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 18000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 38,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$assignedHomeopaths"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 18000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 38,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": "$assignedHomeopaths.homeopathId",
+        "homeopath": {
+          "$first": "$assignedHomeopaths.name"
+        },
+        "totalPatients": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 50,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 40,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "homeopath": {
+          "high": 0,
+          "low": 9903,
+          "unsigned": false
+        },
+        "totalPatients": {
+          "high": 0,
+          "low": 11600,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 14553,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 22303,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "totalPatients": -1,
+          "homeopath": 1
+        },
+        "limit": {
+          "high": 0,
+          "low": 10,
+          "unsigned": false
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 4182,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 40,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 4182,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "F3BB4501FAF716FE0150813EE74A5F97408E603D8B8ACAE61828E9B21228BCD7",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 26485,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "patient_case_files",
+    "pipeline": [
+      {
+        "$unwind": "$assignedHomeopaths"
+      },
+      {
+        "$group": {
+          "_id": "$assignedHomeopaths.homeopathId",
+          "homeopath": {
+            "$first": "$assignedHomeopaths.name"
+          },
+          "totalPatients": {
+            "$sum": 1
+          }
+        }
+      },
+      {
+        "$sort": {
+          "totalPatients": -1,
+          "homeopath": 1
+        }
+      },
+      {
+        "$limit": 10
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

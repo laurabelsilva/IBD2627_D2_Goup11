@@ -1,0 +1,448 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.participant_training_profiles",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "0D3144DD",
+          "planCacheShapeHash": "0D3144DD",
+          "planCacheKey": "1A69DF37",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 308,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "purchases": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 20000,
+          "executionTimeMillis": 990,
+          "executionTimeMicros": 990885,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 20000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 20000,
+            "executionTimeMillisEstimate": 34,
+            "works": 20001,
+            "advanced": 20000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 37,
+            "restoreState": 36,
+            "isEOF": 1,
+            "transformBy": {
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "purchases": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 20000,
+              "executionTimeMillisEstimate": 11,
+              "works": 20001,
+              "advanced": 20000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 37,
+              "restoreState": 36,
+              "isEOF": 1,
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward",
+              "docsExamined": 20000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 20000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 133,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$purchases"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 40002,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 227,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "purchases.paid": {
+          "$eq": true
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 38623,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 305,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 4084,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$purchases.accessibleSessions"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 135188,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 450,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "$and": [
+          {
+            "purchases.accessibleSessions.recording": {
+              "$not": {
+                "$eq": null
+              }
+            }
+          },
+          {
+            "purchases.accessibleSessions.recording.availableFrom": {
+              "$lte": "2024-02-01"
+            }
+          },
+          {
+            "purchases.accessibleSessions.recording.availableUntil": {
+              "$gte": "2024-02-01"
+            }
+          }
+        ]
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 7402,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 872,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 1012,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": {
+          "participantId": "$participant.participantId",
+          "sessionId": "$purchases.accessibleSessions.sessionId"
+        },
+        "participant": {
+          "$first": "$participant.name"
+        },
+        "session": {
+          "$first": "$purchases.accessibleSessions.topic"
+        },
+        "sessionDate": {
+          "$first": "$purchases.accessibleSessions.sessionDate"
+        },
+        "recordingUrl": {
+          "$first": "$purchases.accessibleSessions.recording.url"
+        },
+        "availableUntil": {
+          "$max": "$purchases.accessibleSessions.recording.availableUntil"
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 7299,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 977,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "participant": {
+          "high": 0,
+          "low": 1464683,
+          "unsigned": false
+        },
+        "session": {
+          "high": 0,
+          "low": 1627677,
+          "unsigned": false
+        },
+        "sessionDate": {
+          "high": 0,
+          "low": 1284624,
+          "unsigned": false
+        },
+        "recordingUrl": {
+          "high": 0,
+          "low": 1737162,
+          "unsigned": false
+        },
+        "availableUntil": {
+          "high": 0,
+          "low": 1284624,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 7238192,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 8041082,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "participant": true,
+        "session": true,
+        "sessionDate": true,
+        "recordingUrl": true,
+        "availableUntil": true,
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 7299,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 983,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "participant": 1,
+          "sessionDate": 1
+        },
+        "limit": {
+          "high": 0,
+          "low": 10,
+          "unsigned": false
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 6280,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 989,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 6280,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "8C37DEA478C8172229C5132EA41AC8972CD5FD97830F0488AC20EEAF0D2ACCC9",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 8052458,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "participant_training_profiles",
+    "pipeline": [
+      {
+        "$unwind": "$purchases"
+      },
+      {
+        "$match": {
+          "purchases.paid": true
+        }
+      },
+      {
+        "$unwind": "$purchases.accessibleSessions"
+      },
+      {
+        "$match": {
+          "purchases.accessibleSessions.recording": {
+            "$ne": null
+          },
+          "purchases.accessibleSessions.recording.availableFrom": {
+            "$lte": "2024-02-01"
+          },
+          "purchases.accessibleSessions.recording.availableUntil": {
+            "$gte": "2024-02-01"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "participantId": "$participant.participantId",
+            "sessionId": "$purchases.accessibleSessions.sessionId"
+          },
+          "participant": {
+            "$first": "$participant.name"
+          },
+          "session": {
+            "$first": "$purchases.accessibleSessions.topic"
+          },
+          "sessionDate": {
+            "$first": "$purchases.accessibleSessions.sessionDate"
+          },
+          "recordingUrl": {
+            "$first": "$purchases.accessibleSessions.recording.url"
+          },
+          "availableUntil": {
+            "$max": "$purchases.accessibleSessions.recording.availableUntil"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "participant": 1,
+          "session": 1,
+          "sessionDate": 1,
+          "recordingUrl": 1,
+          "availableUntil": 1
+        }
+      },
+      {
+        "$sort": {
+          "participant": 1,
+          "sessionDate": 1
+        }
+      },
+      {
+        "$limit": 10
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

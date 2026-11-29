@@ -1,0 +1,388 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.participant_training_profiles",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "0D3144DD",
+          "planCacheShapeHash": "0D3144DD",
+          "planCacheKey": "1A69DF37",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 380,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "purchases": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 20000,
+          "executionTimeMillis": 498,
+          "executionTimeMicros": 498775,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 20000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 20000,
+            "executionTimeMillisEstimate": 10,
+            "works": 20001,
+            "advanced": 20000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 35,
+            "restoreState": 34,
+            "isEOF": 1,
+            "transformBy": {
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "purchases": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 20000,
+              "executionTimeMillisEstimate": 0,
+              "works": 20001,
+              "advanced": 20000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 35,
+              "restoreState": 34,
+              "isEOF": 1,
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward",
+              "docsExamined": 20000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 20000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 101,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$purchases"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 40002,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 202,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "purchases.paid": {
+          "$eq": true
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 38623,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 272,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 4084,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": "$participant.participantId",
+        "participant": {
+          "$first": "$participant.name"
+        },
+        "programmes": {
+          "$addToSet": "$purchases.program.name"
+        },
+        "totalPaidPurchases": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 20000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 444,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "participant": {
+          "high": 0,
+          "low": 3939337,
+          "unsigned": false
+        },
+        "programmes": {
+          "high": 0,
+          "low": 6159007,
+          "unsigned": false
+        },
+        "totalPaidPurchases": {
+          "high": 0,
+          "low": 4640000,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 9398344,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 15058344,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "participant": true,
+        "programmes": true,
+        "totalPaidPurchases": true,
+        "participantId": "$_id",
+        "programmeCount": {
+          "$size": [
+            "$programmes"
+          ]
+        },
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 20000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 477,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "programmeCount": {
+          "$gt": 1
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 8062,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 489,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 512,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "programmeCount": -1,
+          "participant": 1
+        },
+        "limit": {
+          "high": 0,
+          "low": 10,
+          "unsigned": false
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 7100,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 498,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 7126,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "1C197C4A274B723BAC42AF89A7837FBA2CA76B1B012B34A327A07694134F3C8E",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 15070066,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "participant_training_profiles",
+    "pipeline": [
+      {
+        "$unwind": "$purchases"
+      },
+      {
+        "$match": {
+          "purchases.paid": true
+        }
+      },
+      {
+        "$group": {
+          "_id": "$participant.participantId",
+          "participant": {
+            "$first": "$participant.name"
+          },
+          "programmes": {
+            "$addToSet": "$purchases.program.name"
+          },
+          "totalPaidPurchases": {
+            "$sum": 1
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "participantId": "$_id",
+          "participant": 1,
+          "programmes": 1,
+          "programmeCount": {
+            "$size": "$programmes"
+          },
+          "totalPaidPurchases": 1
+        }
+      },
+      {
+        "$match": {
+          "programmeCount": {
+            "$gt": 1
+          }
+        }
+      },
+      {
+        "$sort": {
+          "programmeCount": -1,
+          "participant": 1
+        }
+      },
+      {
+        "$limit": 10
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

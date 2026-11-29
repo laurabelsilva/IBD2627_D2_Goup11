@@ -1,0 +1,334 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.patient_case_files",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "D9496A95",
+          "planCacheShapeHash": "D9496A95",
+          "planCacheKey": "5EC03635",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 221,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "consultations": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 18000,
+          "executionTimeMillis": 136,
+          "executionTimeMicros": 136843,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 18000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 18000,
+            "executionTimeMillisEstimate": 26,
+            "works": 18001,
+            "advanced": 18000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 17,
+            "restoreState": 16,
+            "isEOF": 1,
+            "transformBy": {
+              "consultations": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 18000,
+              "executionTimeMillisEstimate": 21,
+              "works": 18001,
+              "advanced": 18000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 17,
+              "restoreState": 16,
+              "isEOF": 1,
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward",
+              "docsExamined": 18000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 18000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 51,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$consultations"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 9000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 92,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "consultations.prescription.decision": {
+          "$eq": "MEDICATE"
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 8000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 94,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 2036,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": "$consultations.prescription.medication.name",
+        "prescriptions": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "patients": {
+          "$addToSet": "$patient.patientId"
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 130,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "prescriptions": {
+          "high": 0,
+          "low": 2320,
+          "unsigned": false
+        },
+        "patients": {
+          "high": 0,
+          "low": 98000,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 99287,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 100677,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "prescriptions": true,
+        "medication": "$_id",
+        "distinctPatients": {
+          "$size": [
+            "$patients"
+          ]
+        },
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 130,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "prescriptions": -1,
+          "medication": 1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 3884,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 130,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 3884,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "4615C3C447212796F3125E45160B35C023D0CA3C6181903C2967CE7972CCE860",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 106597,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "patient_case_files",
+    "pipeline": [
+      {
+        "$unwind": "$consultations"
+      },
+      {
+        "$match": {
+          "consultations.prescription.decision": "MEDICATE"
+        }
+      },
+      {
+        "$group": {
+          "_id": "$consultations.prescription.medication.name",
+          "prescriptions": {
+            "$sum": 1
+          },
+          "patients": {
+            "$addToSet": "$patient.patientId"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "medication": "$_id",
+          "prescriptions": 1,
+          "distinctPatients": {
+            "$size": "$patients"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "prescriptions": -1,
+          "medication": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

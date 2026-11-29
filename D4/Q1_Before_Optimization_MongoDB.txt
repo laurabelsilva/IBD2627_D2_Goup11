@@ -1,0 +1,336 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.patient_case_files",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "E8BC11E1",
+          "planCacheShapeHash": "E8BC11E1",
+          "planCacheKey": "4373502B",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 171,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 18000,
+          "executionTimeMillis": 190,
+          "executionTimeMicros": 190920,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 18000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 18000,
+            "executionTimeMillisEstimate": 26,
+            "works": 18001,
+            "advanced": 18000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 17,
+            "restoreState": 16,
+            "isEOF": 1,
+            "transformBy": {
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 18000,
+              "executionTimeMillisEstimate": 0,
+              "works": 18001,
+              "advanced": 18000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 17,
+              "restoreState": 16,
+              "isEOF": 1,
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward",
+              "docsExamined": 18000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 18000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 49,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$consultations"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 9000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 80,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$consultations.symptoms"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 39331,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 106,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "consultations.symptoms.name": {
+          "$eq": "Headache"
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 3526,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 161,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 1012,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": "$patient.patientId",
+        "patient": {
+          "$first": "$patient.name"
+        },
+        "headacheConsultations": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "latestConsultation": {
+          "$max": "$consultations.date"
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 3083,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 184,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "patient": {
+          "high": 0,
+          "low": 607836,
+          "unsigned": false
+        },
+        "headacheConsultations": {
+          "high": 0,
+          "low": 715256,
+          "unsigned": false
+        },
+        "latestConsultation": {
+          "high": 0,
+          "low": 542608,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 1190523,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 1915028,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "headacheConsultations": -1,
+          "patient": 1
+        },
+        "limit": {
+          "high": 0,
+          "low": 10,
+          "unsigned": false
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 4894,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 184,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 5224,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "B878D66CBC455F1306BD7E141C7709231B8DCCCA35204B9A18E82AB7F4596A4A",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 1921264,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "patient_case_files",
+    "pipeline": [
+      {
+        "$unwind": "$consultations"
+      },
+      {
+        "$unwind": "$consultations.symptoms"
+      },
+      {
+        "$match": {
+          "consultations.symptoms.name": "Headache"
+        }
+      },
+      {
+        "$group": {
+          "_id": "$patient.patientId",
+          "patient": {
+            "$first": "$patient.name"
+          },
+          "headacheConsultations": {
+            "$sum": 1
+          },
+          "latestConsultation": {
+            "$max": "$consultations.date"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "headacheConsultations": -1,
+          "patient": 1
+        }
+      },
+      {
+        "$limit": 10
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

@@ -1,0 +1,301 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.patient_case_files",
+          "parsedQuery": {
+            "_id": {
+              "$eq": 20051
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "CC1A7C85",
+          "planCacheShapeHash": "CC1A7C85",
+          "planCacheKey": "7CA9D33E",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 94,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "assignedHomeopaths.homeopathId": 1,
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "IDHACK"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 1,
+          "executionTimeMillis": 0,
+          "executionTimeMicros": 630,
+          "totalKeysExamined": 1,
+          "totalDocsExamined": 1,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 0,
+            "works": 2,
+            "advanced": 1,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 2,
+            "restoreState": 1,
+            "isEOF": 1,
+            "transformBy": {
+              "assignedHomeopaths.homeopathId": 1,
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "IDHACK",
+              "nReturned": 1,
+              "executionTimeMillisEstimate": 0,
+              "works": 2,
+              "advanced": 1,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 1,
+              "isEOF": 1,
+              "keysExamined": 1,
+              "docsExamined": 1
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 1,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$consultations"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$addFields": {
+        "symptomCount": {
+          "$size": [
+            {
+              "$ifNull": [
+                "$consultations.symptoms",
+                {
+                  "$const": []
+                }
+              ]
+            }
+          ]
+        },
+        "homeopathIsAssigned": {
+          "$in": [
+            "$consultations.homeopath.homeopathId",
+            "$assignedHomeopaths.homeopathId"
+          ]
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "homeopathIsAssigned": true,
+        "symptomCount": true,
+        "patientId": "$patient.patientId",
+        "patient": "$patient.name",
+        "date": "$consultations.date",
+        "type": "$consultations.type",
+        "homeopath": "$consultations.homeopath.name",
+        "decision": "$consultations.prescription.decision",
+        "medication": "$consultations.prescription.medication.name",
+        "symptoms": "$consultations.symptoms.name",
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "date": 1,
+          "type": 1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 2618,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 2618,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "3462D51870F4069A7C3A6FD444814D35C11C502E6140B9FECFB423F3E559B79E",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 2618,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "patient_case_files",
+    "pipeline": [
+      {
+        "$match": {
+          "_id": 20051
+        }
+      },
+      {
+        "$unwind": "$consultations"
+      },
+      {
+        "$addFields": {
+          "symptomCount": {
+            "$size": {
+              "$ifNull": [
+                "$consultations.symptoms",
+                []
+              ]
+            }
+          },
+          "homeopathIsAssigned": {
+            "$in": [
+              "$consultations.homeopath.homeopathId",
+              "$assignedHomeopaths.homeopathId"
+            ]
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "patientId": "$patient.patientId",
+          "patient": "$patient.name",
+          "date": "$consultations.date",
+          "type": "$consultations.type",
+          "homeopath": "$consultations.homeopath.name",
+          "homeopathIsAssigned": 1,
+          "decision": "$consultations.prescription.decision",
+          "medication": "$consultations.prescription.medication.name",
+          "symptomCount": 1,
+          "symptoms": "$consultations.symptoms.name"
+        }
+      },
+      {
+        "$sort": {
+          "date": 1,
+          "type": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

@@ -1,0 +1,439 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.participant_training_profiles",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "5E8DE8C1",
+          "planCacheShapeHash": "5E8DE8C1",
+          "planCacheKey": "84352891",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 508,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "certificates": 1,
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 20000,
+          "executionTimeMillis": 79,
+          "executionTimeMicros": 79575,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 20000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 20000,
+            "executionTimeMillisEstimate": 26,
+            "works": 20001,
+            "advanced": 20000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 14,
+            "restoreState": 13,
+            "isEOF": 1,
+            "transformBy": {
+              "certificates": 1,
+              "participant.name": 1,
+              "participant.participantId": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 20000,
+              "executionTimeMillisEstimate": 16,
+              "works": 20001,
+              "advanced": 20000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 14,
+              "restoreState": 13,
+              "isEOF": 1,
+              "nss": "salus_d4.participant_training_profiles",
+              "direction": "forward",
+              "docsExamined": 20000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 20000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 41,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$certificates"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 4,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 78,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "participantId": "$participant.participantId",
+        "participant": "$participant.name",
+        "certificateId": "$certificates.certificateId",
+        "programmeId": "$certificates.program.programId",
+        "programme": "$certificates.program.name",
+        "coveredSessions": {
+          "$size": [
+            "$certificates.coveredSessions"
+          ]
+        },
+        "creditedHours": {
+          "$multiply": [
+            {
+              "$size": [
+                "$certificates.coveredSessions"
+              ]
+            },
+            {
+              "$const": 2
+            }
+          ]
+        },
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 4,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 78,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": {
+          "programmeId": "$programmeId",
+          "programme": "$programme"
+        },
+        "certificatesIssued": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "participantIds": {
+          "$addToSet": "$participantId"
+        },
+        "totalCoveredSessions": {
+          "$sum": "$coveredSessions"
+        },
+        "totalCreditedHours": {
+          "$sum": "$creditedHours"
+        },
+        "examples": {
+          "$push": {
+            "participant": "$participant",
+            "certificateId": "$certificateId",
+            "creditedHours": "$creditedHours"
+          }
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 78,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "certificatesIssued": {
+          "high": 0,
+          "low": 464,
+          "unsigned": false
+        },
+        "participantIds": {
+          "high": 0,
+          "low": 464,
+          "unsigned": false
+        },
+        "totalCoveredSessions": {
+          "high": 0,
+          "low": 464,
+          "unsigned": false
+        },
+        "totalCreditedHours": {
+          "high": 0,
+          "low": 464,
+          "unsigned": false
+        },
+        "examples": {
+          "high": 0,
+          "low": 1610,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 3317,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 3761,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "certificatesIssued": true,
+        "totalCoveredSessions": true,
+        "totalCreditedHours": true,
+        "programmeId": "$_id.programmeId",
+        "programme": "$_id.programme",
+        "distinctParticipants": {
+          "$size": [
+            "$participantIds"
+          ]
+        },
+        "examples": {
+          "$slice": [
+            "$examples",
+            {
+              "$const": 5
+            }
+          ]
+        },
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 78,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "totalCreditedHours": -1,
+          "programme": 1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 2978,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 2,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 78,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 2978,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "41413772019C8FE4106FA527BA8EDC61A9502BBA333286F3511C316782475DAD",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 6739,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "participant_training_profiles",
+    "pipeline": [
+      {
+        "$unwind": "$certificates"
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "participantId": "$participant.participantId",
+          "participant": "$participant.name",
+          "certificateId": "$certificates.certificateId",
+          "programmeId": "$certificates.program.programId",
+          "programme": "$certificates.program.name",
+          "coveredSessions": {
+            "$size": "$certificates.coveredSessions"
+          },
+          "creditedHours": {
+            "$multiply": [
+              {
+                "$size": "$certificates.coveredSessions"
+              },
+              2
+            ]
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "programmeId": "$programmeId",
+            "programme": "$programme"
+          },
+          "certificatesIssued": {
+            "$sum": 1
+          },
+          "participantIds": {
+            "$addToSet": "$participantId"
+          },
+          "totalCoveredSessions": {
+            "$sum": "$coveredSessions"
+          },
+          "totalCreditedHours": {
+            "$sum": "$creditedHours"
+          },
+          "examples": {
+            "$push": {
+              "participant": "$participant",
+              "certificateId": "$certificateId",
+              "creditedHours": "$creditedHours"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "programmeId": "$_id.programmeId",
+          "programme": "$_id.programme",
+          "certificatesIssued": 1,
+          "distinctParticipants": {
+            "$size": "$participantIds"
+          },
+          "totalCoveredSessions": 1,
+          "totalCreditedHours": 1,
+          "examples": {
+            "$slice": [
+              "$examples",
+              5
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "totalCreditedHours": -1,
+          "programme": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}

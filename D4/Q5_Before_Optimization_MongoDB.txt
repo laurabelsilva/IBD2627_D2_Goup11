@@ -1,0 +1,463 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "salus_d4.patient_case_files",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "E8BC11E1",
+          "planCacheShapeHash": "E8BC11E1",
+          "planCacheKey": "4373502B",
+          "optimizationTimeMillis": 0,
+          "optimizationTimeMicros": 428,
+          "cursorType": "regular",
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 18000,
+          "executionTimeMillis": 201,
+          "executionTimeMicros": 201541,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 18000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 18000,
+            "executionTimeMillisEstimate": 35,
+            "works": 18001,
+            "advanced": 18000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 16,
+            "restoreState": 15,
+            "isEOF": 1,
+            "transformBy": {
+              "consultations": 1,
+              "patient.name": 1,
+              "patient.patientId": 1,
+              "_id": 0
+            },
+            "peakTrackedMemBytes": 0,
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 18000,
+              "executionTimeMillisEstimate": 6,
+              "works": 18001,
+              "advanced": 18000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 16,
+              "restoreState": 15,
+              "isEOF": 1,
+              "nss": "salus_d4.patient_case_files",
+              "direction": "forward",
+              "docsExamined": 18000,
+              "seeks": 0
+            }
+          }
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 18000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 73,
+        "unsigned": false
+      }
+    },
+    {
+      "$unwind": {
+        "path": "$consultations"
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 9000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 108,
+        "unsigned": false
+      }
+    },
+    {
+      "$group": {
+        "_id": "$patient.patientId",
+        "patient": {
+          "$first": "$patient.name"
+        },
+        "totalConsultations": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "initialVisits": {
+          "$sum": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$consultations.type",
+                  {
+                    "$const": "Initial"
+                  }
+                ]
+              },
+              {
+                "$const": 1
+              },
+              {
+                "$const": 0
+              }
+            ]
+          }
+        },
+        "followUpVisits": {
+          "$sum": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$consultations.type",
+                  {
+                    "$const": "Follow-up"
+                  }
+                ]
+              },
+              {
+                "$const": 1
+              },
+              {
+                "$const": 0
+              }
+            ]
+          }
+        },
+        "firstConsultation": {
+          "$min": "$consultations.date"
+        },
+        "latestConsultation": {
+          "$max": "$consultations.date"
+        },
+        "decisions": {
+          "$addToSet": "$consultations.prescription.decision"
+        },
+        "$willBeMerged": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 6000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 178,
+        "unsigned": false
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "patient": {
+          "high": 0,
+          "low": 1181800,
+          "unsigned": false
+        },
+        "totalConsultations": {
+          "high": 0,
+          "low": 1392000,
+          "unsigned": false
+        },
+        "initialVisits": {
+          "high": 0,
+          "low": 1392000,
+          "unsigned": false
+        },
+        "followUpVisits": {
+          "high": 0,
+          "low": 1392000,
+          "unsigned": false
+        },
+        "firstConsultation": {
+          "high": 0,
+          "low": 1056000,
+          "unsigned": false
+        },
+        "latestConsultation": {
+          "high": 0,
+          "low": 1056000,
+          "unsigned": false
+        },
+        "decisions": {
+          "high": 0,
+          "low": 1312000,
+          "unsigned": false
+        }
+      },
+      "totalOutputDataSizeBytes": {
+        "high": 0,
+        "low": 4203800,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 8877800,
+        "unsigned": false
+      }
+    },
+    {
+      "$match": {
+        "totalConsultations": {
+          "$gt": 1
+        }
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 3000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 178,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 512,
+        "unsigned": false
+      }
+    },
+    {
+      "$project": {
+        "patient": true,
+        "totalConsultations": true,
+        "initialVisits": true,
+        "followUpVisits": true,
+        "firstConsultation": true,
+        "latestConsultation": true,
+        "decisions": true,
+        "patientId": "$_id",
+        "_id": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 3000,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 193,
+        "unsigned": false
+      },
+      "expressionEvaluationPeakMemoryBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      }
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "followUpVisits": -1,
+          "latestConsultation": -1,
+          "patient": 1
+        },
+        "limit": {
+          "high": 0,
+          "low": 10,
+          "unsigned": false
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": {
+        "high": 0,
+        "low": 8248,
+        "unsigned": false
+      },
+      "usedDisk": false,
+      "spills": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledBytes": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledRecords": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "spilledDataStorageSize": {
+        "high": 0,
+        "low": 0,
+        "unsigned": false
+      },
+      "nReturned": {
+        "high": 0,
+        "low": 10,
+        "unsigned": false
+      },
+      "executionTimeMillisEstimate": {
+        "high": 0,
+        "low": 193,
+        "unsigned": false
+      },
+      "peakTrackedMemBytes": {
+        "high": 0,
+        "low": 8506,
+        "unsigned": false
+      }
+    }
+  ],
+  "queryShapeHash": "49B2EADB72AB00C5782869230F069DFAD8A53B32C1B0FA1C4D2A0C2EAB158440",
+  "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 8886818,
+    "unsigned": false
+  },
+  "serverInfo": {
+    "host": "dinm1H85310XMK",
+    "port": 27017,
+    "version": "9.0.8",
+    "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+  },
+  "serverParameters": {
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "patient_case_files",
+    "pipeline": [
+      {
+        "$unwind": "$consultations"
+      },
+      {
+        "$group": {
+          "_id": "$patient.patientId",
+          "patient": {
+            "$first": "$patient.name"
+          },
+          "totalConsultations": {
+            "$sum": 1
+          },
+          "initialVisits": {
+            "$sum": {
+              "$cond": [
+                {
+                  "$eq": [
+                    "$consultations.type",
+                    "Initial"
+                  ]
+                },
+                1,
+                0
+              ]
+            }
+          },
+          "followUpVisits": {
+            "$sum": {
+              "$cond": [
+                {
+                  "$eq": [
+                    "$consultations.type",
+                    "Follow-up"
+                  ]
+                },
+                1,
+                0
+              ]
+            }
+          },
+          "firstConsultation": {
+            "$min": "$consultations.date"
+          },
+          "latestConsultation": {
+            "$max": "$consultations.date"
+          },
+          "decisions": {
+            "$addToSet": "$consultations.prescription.decision"
+          }
+        }
+      },
+      {
+        "$match": {
+          "totalConsultations": {
+            "$gt": 1
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "patientId": "$_id",
+          "patient": 1,
+          "totalConsultations": 1,
+          "initialVisits": 1,
+          "followUpVisits": 1,
+          "firstConsultation": 1,
+          "latestConsultation": 1,
+          "decisions": 1
+        }
+      },
+      {
+        "$sort": {
+          "followUpVisits": -1,
+          "latestConsultation": -1,
+          "patient": 1
+        }
+      },
+      {
+        "$limit": 10
+      }
+    ],
+    "cursor": {},
+    "$db": "salus_d4"
+  },
+  "ok": 1
+}
