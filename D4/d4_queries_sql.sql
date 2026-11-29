@@ -130,7 +130,7 @@ JOIN session s      ON s.session_id = e.session_id
                     OR s.cycle_id   = e.cycle_id
 JOIN recording r    ON r.session_id = s.session_id
 JOIN person pe      ON pe.person_id = pur.participant_id
-WHERE DATE '2024-02-01' BETWEEN r.available_from AND r.available_until
+WHERE DATE '2026-02-01' BETWEEN r.available_from AND r.available_until
 GROUP BY pur.participant_id, s.session_id, pe.name, s.topic,
          s.session_date, r.recording_url
 ORDER BY pe.name, s.session_date
