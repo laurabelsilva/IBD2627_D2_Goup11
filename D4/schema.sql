@@ -83,17 +83,17 @@ CREATE TABLE patient_homeopath (
 CREATE TABLE consultation (
     consultation_id SERIAL PRIMARY KEY,
     consultation_date DATE NOT NULL,
-    type VARCHAR(20) CHECK (type IN ('Initial', 'Follow-up')),
+    type VARCHAR(20) NOT NULL CHECK (type IN ('Initial', 'Follow-up')),
     notes TEXT,
-    patient_id INT REFERENCES patient(patient_id),
-    homeopath_id INT REFERENCES homeopath(homeopath_id)
+    patient_id INT NOT NULL REFERENCES patient(patient_id),
+    homeopath_id INT NOT NULL REFERENCES homeopath(homeopath_id)
 );
 
 CREATE TABLE symptom (
     symptom_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    consultation_id INT REFERENCES consultation(consultation_id) ON DELETE CASCADE
+    consultation_id INT NOT NULL REFERENCES consultation(consultation_id) ON DELETE CASCADE
 );
 
 CREATE TABLE medication (
@@ -135,19 +135,21 @@ CREATE TABLE cycle (
     cycle_id SERIAL PRIMARY KEY,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    training_program_id INT REFERENCES training_program(training_program_id)
+    training_program_id INT NOT NULL REFERENCES training_program(training_program_id),
+
+    CONSTRAINT chk_cycle_dates CHECK (start_date <= end_date)
 );
 
 CREATE TABLE session (
     session_id SERIAL PRIMARY KEY,
     session_date DATE NOT NULL,
-    topic VARCHAR(200),
-    case_description TEXT,
-    duration_minutes INT DEFAULT 120 CHECK (duration_minutes = 120),
-    agenda VARCHAR(100),
-    zoom_link VARCHAR(255),
-    cycle_id INT REFERENCES cycle(cycle_id) ON DELETE CASCADE,
-    lecturer_id INT REFERENCES lecturer(lecturer_id)
+    topic VARCHAR(200) NOT NULL,
+    case_description TEXT NOT NULL,
+    duration_minutes INT NOT NULL DEFAULT 120 CHECK (duration_minutes = 120),
+    agenda VARCHAR(100) NOT NULL,
+    zoom_link VARCHAR(255) NOT NULL,
+    cycle_id INT NOT NULL REFERENCES cycle(cycle_id) ON DELETE CASCADE,
+    lecturer_id INT NOT NULL REFERENCES lecturer(lecturer_id)
 );
 
 CREATE TABLE recording (
@@ -156,7 +158,9 @@ CREATE TABLE recording (
     available_until DATE NOT NULL,
     recording_url VARCHAR(255) NOT NULL,
     -- 1:1 Relationship with Session
-    session_id INT UNIQUE REFERENCES session(session_id) ON DELETE CASCADE
+    session_id INT NOT NULL UNIQUE REFERENCES session(session_id) ON DELETE CASCADE,
+
+    CONSTRAINT chk_recording_dates CHECK (available_from <= available_until)
 );
 
 -- 4. Financial Area (Purchases, Payments, Invoices)
@@ -165,24 +169,30 @@ CREATE TABLE purchase (
     purchase_id SERIAL PRIMARY KEY,
     purchase_date DATE NOT NULL,
     total_amount DECIMAL(8,2) NOT NULL,
-    participant_id INT REFERENCES participant(participant_id)
+    participant_id INT NOT NULL REFERENCES participant(participant_id),
+
+    CONSTRAINT chk_purchase_positive_amount CHECK (total_amount > 0)
 );
 
 -- Purchase Subtypes
 CREATE TABLE single_session_purchase (
     purchase_id INT PRIMARY KEY REFERENCES purchase(purchase_id) ON DELETE CASCADE,
-    session_price DECIMAL(8,2) DEFAULT 25.00
+    session_price DECIMAL(8,2) NOT NULL DEFAULT 25.00,
+
+    CONSTRAINT chk_single_session_price CHECK (session_price = 25.00)
 );
 
 CREATE TABLE package_purchase (
     purchase_id INT PRIMARY KEY REFERENCES purchase(purchase_id) ON DELETE CASCADE,
-    package_price DECIMAL(8,2) DEFAULT 120.00
+    package_price DECIMAL(8,2) NOT NULL DEFAULT 120.00,
+
+    CONSTRAINT chk_package_price CHECK (package_price = 120.00)
 );
 
 CREATE TABLE enrollment (
     enrollment_id SERIAL PRIMARY KEY,
     registration_date DATE NOT NULL,
-    purchase_id INT REFERENCES purchase(purchase_id) ON DELETE CASCADE,
+    purchase_id INT NOT NULL REFERENCES purchase(purchase_id) ON DELETE CASCADE,
     session_id INT REFERENCES session(session_id), -- For single session
     cycle_id INT REFERENCES cycle(cycle_id),       -- For package
     -- XOR constraint: Enrollment must be either for a single session OR a cycle
@@ -191,7 +201,9 @@ CREATE TABLE enrollment (
     CONSTRAINT chk_enrollment_scope CHECK (
         (session_id IS NOT NULL AND cycle_id IS NULL) OR
         (session_id IS NULL AND cycle_id IS NOT NULL)
-    )
+    ),
+
+    CONSTRAINT uq_enrollment_purchase UNIQUE (purchase_id)
 );
 
 CREATE TABLE payment (
@@ -199,7 +211,9 @@ CREATE TABLE payment (
     payment_method VARCHAR(50) NOT NULL,
     amount_paid DECIMAL(8,2) NOT NULL,
     payment_date DATE NOT NULL,
-    purchase_id INT UNIQUE REFERENCES purchase(purchase_id) ON DELETE CASCADE
+    purchase_id INT NOT NULL UNIQUE REFERENCES purchase(purchase_id) ON DELETE CASCADE,
+
+    CONSTRAINT chk_payment_positive_amount CHECK (amount_paid > 0)
 );
 
 CREATE TABLE invoice (
@@ -207,8 +221,14 @@ CREATE TABLE invoice (
     invoice_number VARCHAR(50) UNIQUE NOT NULL,
     issue_date DATE NOT NULL,
     sent_date DATE NULL,
-    status VARCHAR(20) CHECK (status IN ('NOT_SENT', 'SENT')),
-    payment_id INT UNIQUE REFERENCES payment(payment_id) ON DELETE CASCADE
+    status VARCHAR(20) NOT NULL DEFAULT 'NOT_SENT' CHECK (status IN ('NOT_SENT', 'SENT')),
+    payment_id INT NOT NULL UNIQUE REFERENCES payment(payment_id) ON DELETE CASCADE,
+
+    CONSTRAINT chk_invoice_status_sent_date CHECK (
+        (status = 'NOT_SENT' AND sent_date IS NULL)
+        OR
+        (status = 'SENT' AND sent_date IS NOT NULL)
+    )
 );
 
 CREATE TABLE certificate (
@@ -216,8 +236,16 @@ CREATE TABLE certificate (
     period_start DATE NOT NULL,
     period_end DATE NOT NULL,
     issue_date DATE NOT NULL,
-    participant_id INT REFERENCES participant(participant_id),
-    training_program_id INT REFERENCES training_program(training_program_id)
+    participant_id INT NOT NULL REFERENCES participant(participant_id),
+    training_program_id INT NOT NULL REFERENCES training_program(training_program_id),
+
+    CONSTRAINT chk_certificate_dates CHECK (period_start <= period_end),
+    CONSTRAINT uq_certificate_participant_program_period UNIQUE (
+        participant_id,
+        training_program_id,
+        period_start,
+        period_end
+    )
 );
 
 CREATE TABLE certificate_session (
@@ -229,116 +257,6 @@ CREATE TABLE certificate_session (
         ON DELETE CASCADE,
     PRIMARY KEY (certificate_id, session_id)
 );
-
--- Additional integrity constraints
-
--- Clinical area: these relationships and values are mandatory.
-ALTER TABLE consultation
-    ALTER COLUMN type SET NOT NULL,
-    ALTER COLUMN patient_id SET NOT NULL,
-    ALTER COLUMN homeopath_id SET NOT NULL;
-
-ALTER TABLE symptom
-    ALTER COLUMN consultation_id SET NOT NULL;
-
-ALTER TABLE prescription
-    ALTER COLUMN decision SET NOT NULL,
-    ALTER COLUMN consultation_id SET NOT NULL;
-
--- Training area: every session must contain the required D1 information.
-ALTER TABLE cycle
-    ALTER COLUMN training_program_id SET NOT NULL;
-
-ALTER TABLE session
-    ALTER COLUMN topic SET NOT NULL,
-    ALTER COLUMN case_description SET NOT NULL,
-    ALTER COLUMN duration_minutes SET NOT NULL,
-    ALTER COLUMN agenda SET NOT NULL,
-    ALTER COLUMN zoom_link SET NOT NULL,
-    ALTER COLUMN cycle_id SET NOT NULL,
-    ALTER COLUMN lecturer_id SET NOT NULL;
-
-ALTER TABLE recording
-    ALTER COLUMN session_id SET NOT NULL;
-
--- Financial area: mandatory relationships and positive monetary values.
-ALTER TABLE purchase
-    ALTER COLUMN participant_id SET NOT NULL;
-
-ALTER TABLE single_session_purchase
-    ALTER COLUMN session_price SET NOT NULL;
-
-ALTER TABLE package_purchase
-    ALTER COLUMN package_price SET NOT NULL;
-
-ALTER TABLE enrollment
-    ALTER COLUMN purchase_id SET NOT NULL;
-
-ALTER TABLE payment
-    ALTER COLUMN purchase_id SET NOT NULL;
-
-ALTER TABLE invoice
-    ALTER COLUMN payment_id SET NOT NULL,
-    ALTER COLUMN status SET NOT NULL,
-    ALTER COLUMN status SET DEFAULT 'NOT_SENT';
-
-ALTER TABLE certificate
-    ALTER COLUMN participant_id SET NOT NULL,
-    ALTER COLUMN training_program_id SET NOT NULL;
-
--- Date and amount validation.
-ALTER TABLE cycle
-    ADD CONSTRAINT chk_cycle_dates
-    CHECK (start_date <= end_date);
-
-ALTER TABLE recording
-    ADD CONSTRAINT chk_recording_dates
-    CHECK (available_from <= available_until);
-
-ALTER TABLE purchase
-    ADD CONSTRAINT chk_purchase_positive_amount
-    CHECK (total_amount > 0);
-
-ALTER TABLE payment
-    ADD CONSTRAINT chk_payment_positive_amount
-    CHECK (amount_paid > 0);
-
-ALTER TABLE single_session_purchase
-    ADD CONSTRAINT chk_single_session_price
-    CHECK (session_price = 25.00);
-
-ALTER TABLE package_purchase
-    ADD CONSTRAINT chk_package_price
-    CHECK (package_price = 120.00);
-
-ALTER TABLE certificate
-    ADD CONSTRAINT chk_certificate_dates
-    CHECK (period_start <= period_end);
-
--- One purchase can cover only one enrollment, as shown in the ER diagram.
-ALTER TABLE enrollment
-    ADD CONSTRAINT uq_enrollment_purchase
-    UNIQUE (purchase_id);
-
--- A participant receives at most one certificate for the same
--- training program and certification period.
-ALTER TABLE certificate
-    ADD CONSTRAINT uq_certificate_participant_program_period
-    UNIQUE (
-        participant_id,
-        training_program_id,
-        period_start,
-        period_end
-    );
-
--- An invoice is either unsent with no date, or sent with a sent date.
-ALTER TABLE invoice
-    ADD CONSTRAINT chk_invoice_status_sent_date
-    CHECK (
-        (status = 'NOT_SENT' AND sent_date IS NULL)
-        OR
-        (status = 'SENT' AND sent_date IS NOT NULL)
-    );
 
 -- Each session must take place within the dates of its cycle.
 CREATE OR REPLACE FUNCTION fn_check_session_cycle_dates()
