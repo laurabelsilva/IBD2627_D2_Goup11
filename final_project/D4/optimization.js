@@ -59,12 +59,23 @@ const d4Rewrites = [
         { $sort: { participant: 1, sessionDate: 1 } },
         { $limit: 10 }
     ] },
-    { id: 'Q7', collection: 'participant_training_profiles', pipeline: [
-        { $match: { 'purchases.paid': true } },
-        { $unwind: '$purchases' },
-        { $match: { 'purchases.paid': true } },
-        { $group: { _id: '$purchases.program.programId', trainingProgram: { $first: '$purchases.program.name' },
-            totalRevenue: { $sum: '$purchases.amount' }, paidPurchases: { $sum: 1 } } },
+        { id: 'Q7', collection: 'participant_training_profiles', pipeline: [
+        { $project: {
+            paidPurchases: {
+                $filter: {
+                    input: { $ifNull: ['$purchases', []] },
+                    as: 'p',
+                    cond: { $eq: ['$$p.paid', true] }
+                }
+            }
+        } },
+        { $unwind: '$paidPurchases' },
+        { $group: {
+            _id: '$paidPurchases.program.programId',
+            trainingProgram: { $first: '$paidPurchases.program.name' },
+            totalRevenue: { $sum: '$paidPurchases.amount' },
+            paidPurchases: { $sum: 1 }
+        } },
         { $sort: { totalRevenue: -1 } }
     ] },
     { id: 'Q10', collection: 'participant_training_profiles', pipeline: [
