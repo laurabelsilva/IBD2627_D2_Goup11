@@ -315,14 +315,27 @@ const rewrittenQueries = [
         } },
         { $sort: { totalRevenue: -1 } }
     ] },
-    { id: 'Q10', collection: 'participant_training_profiles', pipeline: [
-        { $match: { 'purchases.paid': true } },
-        { $unwind: '$purchases' },
-        { $match: { 'purchases.paid': true } },
-        { $group: { _id: '$participant.participantId', participant: { $first: '$participant.name' },
-            programmes: { $addToSet: '$purchases.program.name' }, totalPaidPurchases: { $sum: 1 } } },
-        { $project: { _id: 0, participantId: '$_id', participant: 1, programmes: 1,
-            programmeCount: { $size: '$programmes' }, totalPaidPurchases: 1 } },
+       { id: 'Q10', collection: 'participant_training_profiles', pipeline: [
+        { $project: {
+            _id: 0,
+            participantId: '$participant.participantId',
+            participant: '$participant.name',
+            paid: { $filter: {
+                input: { $ifNull: ['$purchases', []] },
+                as: 'p',
+                cond: { $eq: ['$$p.paid', true] }
+            } }
+        } },
+        { $project: {
+            participantId: 1,
+            participant: 1,
+            totalPaidPurchases: { $size: '$paid' },
+            programmes: { $setUnion: [
+                { $map: { input: '$paid', as: 'p', in: '$$p.program.name' } },
+                []
+            ] }
+        } },
+        { $addFields: { programmeCount: { $size: '$programmes' } } },
         { $match: { programmeCount: { $gt: 1 } } },
         { $sort: { programmeCount: -1, participant: 1 } },
         { $limit: 10 }
