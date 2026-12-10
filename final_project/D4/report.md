@@ -28,12 +28,13 @@ in this data set. This means both versions answer the same question during the
 test.
 
 We also compared the complete results after removing the top-10 limit. The
-common fields of the ten queries matched, and the five rewrites matched their
-original queries within each system. Q8 and Q9 return example lists. The Q8
-examples belonged to the correct programme, although their order may differ;
-the Q9 example sets matched. Some top-10 queries sort by non-unique names, so
-ties may produce different valid subsets. These checks apply to our test data
-and should be repeated if the queries or data change.
+common fields of the ten queries matched in the earlier checks. The updated
+MongoDB Q10 rewrite was also checked for equivalence; the latest Q5 and Q7
+versions should be rechecked in the final test. Q8 and Q9 return example lists.
+The Q8 examples belonged to the correct programme, although their order may
+differ; the Q9 example sets matched. Some top-10 queries sort by non-unique
+names, so ties may produce different valid subsets. These checks apply to our
+test data and should be repeated if the queries or data change.
 
 For Q10, both versions currently count distinct programme names. If two
 different programmes have the same name, they would be counted as one. Using
@@ -41,8 +42,10 @@ programme IDs in both systems would avoid this limitation.
 
 ## 2. Method
 
-Tests were run locally on the same Mac using PostgreSQL 14.18 and MongoDB
-8.0.6. We ran each query once as a warm-up and measured five subsequent runs.
+The PostgreSQL measurements were collected in an earlier local environment
+using PostgreSQL 14.18; the final MongoDB measurements were collected in a
+separate Windows environment. We ran each query once as a warm-up and measured
+five subsequent runs. The two systems were not benchmarked on the same machine.
 PostgreSQL times are `Execution Time` from `EXPLAIN (ANALYZE, BUFFERS)`;
 MongoDB times are `executionTimeMillis` from `explain('executionStats')`.
 The MongoDB explain field is reported in whole milliseconds: Q2 rounded to
@@ -60,14 +63,16 @@ and rewrites with indexes. The SQL harness uses the original queries in
 Q6 parameters described above.
 
 PostgreSQL measurements were collected with benchmarks.sql and MongoDB
-measurements with benchmarks.js in mongosh. Each stage was run on the
-same test data. The MongoDB run values were transcribed from the terminal
-output into benchmark_runs.csv; the PostgreSQL plans are in
+measurements with benchmarks.js in mongosh. Each stage used the same D4
+source data. The latest MongoDB values came from four final benchmark logs;
+the individual runs must be synchronized into benchmark_runs.csv before
+submission. The PostgreSQL plans are in
 evidence_20261129/postgres_benchmarks.txt.
 
 The times in benchmarks.csv are averages of five runs. The individual run
-times are available in benchmark_runs.csv. PostgreSQL costs and buffer counts,
-and MongoDB document counts, come from a representative execution plan.
+times in benchmark_runs.csv must correspond to those same runs. PostgreSQL
+costs and buffer counts, and MongoDB document counts, come from a
+representative execution plan.
 PostgreSQL cost is an estimate in planner units, not milliseconds. The two
 systems report execution statistics differently, so these measurements should
 not be read as full application response times. Results can also change with
@@ -77,18 +82,18 @@ the computer, cache and database versions.
 
 | Query | Main function | PostgreSQL ms | MongoDB ms | PostgreSQL cost | MongoDB documents |
 |---|---|---:|---:|---:|---:|
-| Q1 | Patients with headache | 9.339 | 47.000 | 2673.72 | 18000 |
+| Q1 | Patients with headache | 9.339 | 150.600 | 2673.72 | 18000 |
 | Q2 | Patient clinical timeline | 7.783 | 0.000* | 5047.25 | 1 |
-| Q3 | Patient load per homeopath | 5.191 | 33.800 | 961.93 | 18000 |
-| Q4 | Medication frequency | 4.985 | 21.200 | 1316.19 | 18000 |
-| Q5 | Patient follow-up histories | 13.585 | 29.000 | 2947.85 | 18000 |
-| Q6 | Paid recordings available | 32.681 | 217.800 | 6065.61 | 20000 |
-| Q7 | Paid revenue by programme | 57.723 | 49.600 | 2172.68 | 20000 |
-| Q8 | Unpaid package balances | 10.275 | 40.000 | 2929.79 | 20000 |
-| Q9 | Certificate hours by programme | 0.042 | 16.600 | 20.61 | 20000 |
-| Q10 | Paid activity in multiple programmes | 121.500 | 144.200 | 3038.3 | 20000 |
+| Q3 | Patient load per homeopath | 5.191 | 60.800 | 961.93 | 18000 |
+| Q4 | Medication frequency | 4.985 | 91.800 | 1316.19 | 18000 |
+| Q5 | Patient follow-up histories | 13.585 | 143.400 | 2947.85 | 18000 |
+| Q6 | Paid recordings available | 32.681 | 652.000 | 6065.61 | 20000 |
+| Q7 | Paid revenue by programme | 57.723 | 201.200 | 2172.68 | 20000 |
+| Q8 | Unpaid package balances | 10.275 | 126.400 | 2929.79 | 20000 |
+| Q9 | Certificate hours by programme | 0.042 | 64.000 | 20.61 | 20000 |
+| Q10 | Paid activity in multiple programmes | 121.500 | 353.000 | 3038.3 | 20000 |
 
-*MongoDB's whole-millisecond timer rounded each Q2 run to zero.
+*MongoDB's whole-millisecond timer rounded each Q2 run to zero.*
 
 ![Baseline comparison](charts/baseline_comparison.svg)
 
@@ -119,34 +124,38 @@ below 1 mean the tested combination was slower.
 
 | MongoDB | Baseline | Rewrite | Index | Full | Ratio |
 |---|---:|---:|---:|---:|---:|
-| Q1 | 47.000 | 92.000 | 48.600 | 26.200 | 1.79x |
-| Q5 | 29.000 | 71.800 | 37.600 | 17.600 | 1.65x |
-| Q6 | 217.800 | 97.800 | 291.400 | 60.200 | 3.62x |
-| Q7 | 49.600 | 56.000 | 51.200 | 101.200 | 0.49x |
-| Q10 | 144.200 | 87.000 | 111.400 | 100.200 | 1.44x |
-
+| Q1 | 150.600 | 110.800 | 148.000 | 81.800 | 1.84x |
+| Q5 | 143.400 | 81.400 | 136.800 | 78.000 | 1.84x |
+| Q6 | 652.000 | 301.000 | 564.200 | 202.800 | 3.21x |
+| Q7 | 201.200 | 183.000 | 180.000 | 165.400 | 1.22x |
+| Q10 | 353.000 | 264.200 | 317.400 | 245.600 | 1.44x |
 
 ![Full optimization comparison](charts/optimization_speedups.svg)
 
 - **Q1:** PostgreSQL groups matching symptoms by patient before joining names.
   MongoDB adds a `$match` before `$unwind`, then filters the expanded symptoms
   again. The full MongoDB plan used an index and examined 3,083 documents,
-  compared with 18,000 in the baseline. Rewriting alone was slower in this run.
+  compared with 18,000 in the baseline. Rewriting alone was also faster in
+  the final MongoDB measurements.
 - **Q5:** PostgreSQL aggregates visits before joining names. MongoDB filters
-  documents with at least two consultations before expanding the array. The
-  PostgreSQL full result was slightly slower in this run; MongoDB full was faster.
+  documents with at least two consultations before expanding the array.
+  PostgreSQL rewriting alone improved from 13.585 to 11.614 ms, whereas the
+  full combination reached 14.586 ms. MongoDB full improved from 143.4 to
+  78.0 ms; its full plan still used COLLSCAN.
 - **Q6:** SQL filters recordings before splitting session and cycle access
   using `UNION ALL`. MongoDB filters potentially available recordings before
   expanding arrays and rechecks the exact conditions afterwards. MongoDB full
   examined 3,334 rather than 20,000 documents; PostgreSQL index-only was faster
   than the full combination in this run.
-- **Q7:** The SQL rewrite separates cycle and session enrolments. MongoDB's
-  full plan used an index but still examined 20,000 documents and was slower
-  than the baseline. The paid condition matched most documents, and times
-  varied between runs, so we cannot attribute the difference to one cause alone.
-- **Q10:** SQL groups paid programme data before joining names. MongoDB's
-  early paid filter was not very selective. Full was faster than baseline in
-  both systems in this run, but rewrite-only was faster than full.
+- **Q7:** The SQL rewrite separates cycle and session enrolments. MongoDB
+  filters paid purchases within each participant before unwinding. The full
+  MongoDB time improved from 201.2 to 165.4 ms (1.22x), but the plan still
+  used COLLSCAN over 20,000 documents; this is not evidence of an index gain.
+- **Q10:** SQL groups paid programme data before joining names. MongoDB uses
+  `$filter`, `$map` and `$setUnion` on embedded purchases, avoiding the
+  original unwind and group. Full improved from 353.0 to 245.6 ms (1.44x).
+  Its plan still used COLLSCAN, so the improvement should not be attributed
+  to an index scan.
 
 Results varied noticeably, especially for some MongoDB runs.
 
@@ -200,5 +209,7 @@ full stage is a combination under test, not a claim that all five rewrites
 should be deployed. Choose the original query where it performed better and
 repeat measurements before making a final production decision.
 
-The reported MongoDB run values were copied from the terminal
-output; the benchmark script does not update the CSV files or charts on its own.
+The updated MongoDB averages were transcribed from the final benchmark logs.
+The five individual timings for each MongoDB case must also be reflected in
+`benchmark_runs.csv`; the benchmark script does not update CSV files or charts
+on its own.
