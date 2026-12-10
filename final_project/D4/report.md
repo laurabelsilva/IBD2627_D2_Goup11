@@ -29,8 +29,9 @@ test.
 
 We also compared the complete results after removing the top-10 limit. The
 common fields of the ten queries matched in the earlier checks. The updated
-MongoDB Q10 rewrite was also checked for equivalence; the latest Q5 and Q7
-versions should be rechecked in the final test. Q8 and Q9 return example lists.
+MongoDB Q10 rewrite was also checked for equivalence. The latest MongoDB Q5
+and Q7 rewrites were checked against the originals on the D4 data: all 3,000
+Q5 results and both Q7 results matched. Q8 and Q9 return example lists.
 The Q8 examples belonged to the correct programme, although their order may
 differ; the Q9 example sets matched. Some top-10 queries sort by non-unique
 names, so ties may produce different valid subsets. These checks apply to our
