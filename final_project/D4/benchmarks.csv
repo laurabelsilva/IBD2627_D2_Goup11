@@ -1,3 +1,4 @@
+
 query_id,database,stage,execution_time_ms,planning_time_ms,cost_or_docs_examined,scan_type,speedup_ratio
 Q1,PostgreSQL,Before_Optimization,9.339,0.147,2673.72 cost; 1220 shared hits; 0 shared reads,Seq Scan,1.00x
 Q1,PostgreSQL,After_Rewriting_Only,7.328,0.073,2622.07 cost; 1220 shared hits; 0 shared reads,Seq Scan,1.27x
@@ -24,28 +25,28 @@ Q10,PostgreSQL,Before_Optimization,121.500,1.367,3038.3 cost; 311964 shared hits
 Q10,PostgreSQL,After_Rewriting_Only,83.806,0.538,3284.47 cost; 196554 shared hits; 0 shared reads,Seq Scan + Index Only Scan + Index Scan,1.45x
 Q10,PostgreSQL,After_Index_Only,160.492,2.515,3038.31 cost; 311964 shared hits; 0 shared reads,Seq Scan + Index Only Scan + Index Scan,0.76x
 Q10,PostgreSQL,After_Full_Optimization,90.420,0.599,3284.48 cost; 196554 shared hits; 0 shared reads,Seq Scan + Index Only Scan + Index Scan,1.34x
-Q1,MongoDB,Before_Optimization,47.000,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
-Q1,MongoDB,After_Rewriting_Only,92.000,N/A,18000 docs; 0 keys,COLLSCAN,0.51x
-Q1,MongoDB,After_Index_Only,48.600,N/A,18000 docs; 0 keys,COLLSCAN,0.97x
-Q1,MongoDB,After_Full_Optimization,26.200,N/A,3083 docs; 3083 keys,FETCH + IXSCAN,1.79x
-Q2,MongoDB,Before_Optimization,0.000,N/A,1 docs; 1 keys,IDHACK,N/A
-Q3,MongoDB,Before_Optimization,33.800,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
-Q4,MongoDB,Before_Optimization,21.200,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
-Q5,MongoDB,Before_Optimization,29.000,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
-Q5,MongoDB,After_Rewriting_Only,71.800,N/A,18000 docs; 0 keys,COLLSCAN,0.40x
-Q5,MongoDB,After_Index_Only,37.600,N/A,18000 docs; 0 keys,COLLSCAN,0.77x
-Q5,MongoDB,After_Full_Optimization,17.600,N/A,18000 docs; 0 keys,COLLSCAN,1.65x
-Q6,MongoDB,Before_Optimization,217.800,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
-Q6,MongoDB,After_Rewriting_Only,97.800,N/A,20000 docs; 0 keys,COLLSCAN,2.23x
-Q6,MongoDB,After_Index_Only,291.400,N/A,20000 docs; 0 keys,COLLSCAN,0.75x
-Q6,MongoDB,After_Full_Optimization,60.200,N/A,3334 docs; 10003 keys,FETCH + IXSCAN,3.62x
-Q7,MongoDB,Before_Optimization,49.600,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
-Q7,MongoDB,After_Rewriting_Only,56.000,N/A,20000 docs; 0 keys,COLLSCAN,0.89x
-Q7,MongoDB,After_Index_Only,51.200,N/A,20000 docs; 0 keys,COLLSCAN,0.97x
-Q7,MongoDB,After_Full_Optimization,101.200,N/A,20000 docs; 20000 keys,FETCH + IXSCAN,0.49x
-Q8,MongoDB,Before_Optimization,40.000,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
-Q9,MongoDB,Before_Optimization,16.600,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
-Q10,MongoDB,Before_Optimization,144.200,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
-Q10,MongoDB,After_Rewriting_Only,87.000,N/A,20000 docs; 0 keys,COLLSCAN,1.66x
-Q10,MongoDB,After_Index_Only,111.400,N/A,20000 docs; 0 keys,COLLSCAN,1.29x
-Q10,MongoDB,After_Full_Optimization,100.200,N/A,20000 docs; 20000 keys,FETCH + IXSCAN,1.44x
+Q1,MongoDB,Before_Optimization,150.600,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
+Q1,MongoDB,After_Rewriting_Only,110.800,N/A,18000 docs; 0 keys,COLLSCAN,1.36x
+Q1,MongoDB,After_Index_Only,148.000,N/A,18000 docs; 0 keys,COLLSCAN,1.02x
+Q1,MongoDB,After_Full_Optimization,81.800,N/A,3083 docs; keys not recorded,FETCH + IXSCAN,1.84x
+Q2,MongoDB,Before_Optimization,0.000,N/A,1 docs; keys not recorded,IDHACK,N/A
+Q3,MongoDB,Before_Optimization,60.800,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
+Q4,MongoDB,Before_Optimization,91.800,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
+Q5,MongoDB,Before_Optimization,143.400,N/A,18000 docs; 0 keys,COLLSCAN,1.00x
+Q5,MongoDB,After_Rewriting_Only,81.400,N/A,18000 docs; 0 keys,COLLSCAN,1.76x
+Q5,MongoDB,After_Index_Only,136.800,N/A,18000 docs; 0 keys,COLLSCAN,1.05x
+Q5,MongoDB,After_Full_Optimization,78.000,N/A,18000 docs; 0 keys,COLLSCAN,1.84x
+Q6,MongoDB,Before_Optimization,652.000,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
+Q6,MongoDB,After_Rewriting_Only,301.000,N/A,20000 docs; 0 keys,COLLSCAN,2.17x
+Q6,MongoDB,After_Index_Only,564.200,N/A,20000 docs; 0 keys,COLLSCAN,1.16x
+Q6,MongoDB,After_Full_Optimization,202.800,N/A,3334 docs; keys not recorded,FETCH + IXSCAN,3.21x
+Q7,MongoDB,Before_Optimization,201.200,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
+Q7,MongoDB,After_Rewriting_Only,183.000,N/A,20000 docs; 0 keys,COLLSCAN,1.10x
+Q7,MongoDB,After_Index_Only,180.000,N/A,20000 docs; 0 keys,COLLSCAN,1.12x
+Q7,MongoDB,After_Full_Optimization,165.400,N/A,20000 docs; 0 keys,COLLSCAN,1.22x
+Q8,MongoDB,Before_Optimization,126.400,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
+Q9,MongoDB,Before_Optimization,64.000,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
+Q10,MongoDB,Before_Optimization,353.000,N/A,20000 docs; 0 keys,COLLSCAN,1.00x
+Q10,MongoDB,After_Rewriting_Only,264.200,N/A,20000 docs; 0 keys,COLLSCAN,1.34x
+Q10,MongoDB,After_Index_Only,317.400,N/A,20000 docs; 0 keys,COLLSCAN,1.11x
+Q10,MongoDB,After_Full_Optimization,245.600,N/A,20000 docs; 0 keys,COLLSCAN,1.44x
