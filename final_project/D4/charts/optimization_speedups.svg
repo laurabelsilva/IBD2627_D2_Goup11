@@ -80,32 +80,32 @@ z
    <g id="patch_8">
     <path d="M 121.624175 332.12 
 L 167.011532 332.12 
-L 167.011532 202.815596 
-L 121.624175 202.815596 
+L 167.011532 199.414655 
+L 121.624175 199.414655 
 z
 " clip-path="url(#p27eed13556)" style="fill: #64a16d"/>
    </g>
    <g id="patch_9">
     <path d="M 241.064587 332.12 
 L 286.451944 332.12 
-L 286.451944 213.351279 
-L 241.064587 213.351279 
+L 286.451944 199.603091 
+L 241.064587 199.603091 
 z
 " clip-path="url(#p27eed13556)" style="fill: #64a16d"/>
    </g>
    <g id="patch_10">
     <path d="M 360.505 332.12 
 L 405.892357 332.12 
-L 405.892357 71.337687 
-L 360.505 71.337687 
+L 405.892357 100.382460 
+L 360.505 100.382460 
 z
 " clip-path="url(#p27eed13556)" style="fill: #64a16d"/>
    </g>
    <g id="patch_11">
     <path d="M 479.945413 332.12 
 L 525.332769 332.12 
-L 525.332769 296.792093 
-L 479.945413 296.792093 
+L 525.332769 244.438248 
+L 479.945413 244.438248 
 z
 " clip-path="url(#p27eed13556)" style="fill: #64a16d"/>
    </g>
@@ -305,16 +305,16 @@ L 673.2 332.12
     <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="576.692147" y="230.391836" transform="rotate(-0 576.692147 230.391836)">1.34x</text>
    </g>
    <g id="text_21">
-    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="144.317853" y="197.943878" transform="rotate(-0 144.317853 197.943878)">1.79x</text>
+    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="144.317853" y="194.542936" transform="rotate(-0 144.317853 194.542936)">1.84x</text>
    </g>
    <g id="text_22">
-    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="263.758266" y="208.47956" transform="rotate(-0 263.758266 208.47956)">1.65x</text>
+    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="263.758266" y="194.731372" transform="rotate(-0 263.758266 194.731372)">1.84x</text>
    </g>
    <g id="text_23">
-    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="383.198678" y="66.465968" transform="rotate(-0 383.198678 66.465968)">3.62x</text>
+    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="383.198678" y="95.510741" transform="rotate(-0 383.198678 95.510741)">3.21x</text>
    </g>
    <g id="text_24">
-    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="502.639091" y="291.920374" transform="rotate(-0 502.639091 291.920374)">0.49x</text>
+    <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="502.639091" y="239.566529" transform="rotate(-0 502.639091 239.566529)">1.22x</text>
    </g>
    <g id="text_25">
     <text style="font: 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="622.079503" y="223.515914" transform="rotate(-0 622.079503 223.515914)">1.44x</text>
