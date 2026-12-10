@@ -65,12 +65,12 @@ Q6 parameters described above.
 PostgreSQL measurements were collected with benchmarks.sql and MongoDB
 measurements with benchmarks.js in mongosh. Each stage used the same D4
 source data. The latest MongoDB values came from four final benchmark logs;
-the individual runs must be synchronized into benchmark_runs.csv before
-submission. The PostgreSQL plans are in
+the individual runs have been synchronized into benchmark_runs.csv and their
+averages verified. The PostgreSQL plans are in
 evidence_20261129/postgres_benchmarks.txt.
 
 The times in benchmarks.csv are averages of five runs. The individual run
-times in benchmark_runs.csv must correspond to those same runs. PostgreSQL
+times in benchmark_runs.csv correspond to those same runs. PostgreSQL
 costs and buffer counts, and MongoDB document counts, come from a
 representative execution plan.
 PostgreSQL cost is an estimate in planner units, not milliseconds. The two
@@ -210,6 +210,6 @@ should be deployed. Choose the original query where it performed better and
 repeat measurements before making a final production decision.
 
 The updated MongoDB averages were transcribed from the final benchmark logs.
-The five individual timings for each MongoDB case must also be reflected in
+The five individual timings for each MongoDB case are now recorded in
 `benchmark_runs.csv`; the benchmark script does not update CSV files or charts
 on its own.
