@@ -55,6 +55,6 @@ It is an implementation-quality improvement, **not** a new database feature and 
 - D4 working schema: `D4/schema.sql`.
 - Consolidated deliverable: `final_project/D2/schema.sql` and `final_project/D4/schema.sql`.
 - Source review: 23 post-creation `ALTER TABLE` statements eliminated; ten original named constraints preserved; 22 `CREATE TABLE` declarations and all function/trigger definitions retained.
-- Runtime verification: **pending**. Before D4 submission, create a fresh temporary PostgreSQL database using the updated schema, load the D4 data, and rerun `test.sql`, `negative_tests.sql` and the D4 benchmark workflow. Record actual outcomes here; do not treat static review as a successful database test.
+- Runtime verification (10 December 2026): The updated `D4/schema.sql` was executed in a fresh PostgreSQL 18 test database. All 22 tables were created successfully. Both `data_d4.sql` and `data_d4_ajustes.sql` completed without SQL errors. The final data counts matched the expected values: 38,050 people, 18,000 patients, 20,000 participants, 9,000 consultations, 39,331 symptoms, 40,002 purchases and 38,623 payments. PostgreSQL reported zero unvalidated constraints. The D2 `test.sql` and `negative_tests.sql` scripts and the D4 benchmark workflow were not rerun during this verification.
 
 **Note:** The original D2/D3 submissions remain historical submissions. These changes are for the D4 final consolidated project.
